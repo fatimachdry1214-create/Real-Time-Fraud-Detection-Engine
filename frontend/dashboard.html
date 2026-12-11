@@ -1,0 +1,1143 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Real-Time Fraud Transaction Detection Engine</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --bg: #080f1e;
+            --panel: #111d31;
+            --panel2: #16243b;
+            --blue: #4388ff;
+            --cyan: #23c9e8;
+            --green: #20c997;
+            --red: #ff5b70;
+            --yellow: #ffbd59;
+            --text: #edf3ff;
+            --muted: #91a2bd;
+            --border: rgba(148, 170, 205, 0.14);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .app-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 255px;
+            background: #0c1729;
+            border-right: 1px solid var(--border);
+            padding: 26px 18px;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            overflow-y: auto;
+            z-index: 10;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 5px 28px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, #4388ff, #19c6df);
+            font-size: 23px;
+            flex-shrink: 0;
+        }
+
+        .brand h2 {
+            font-size: 12px;
+            line-height: 1.5;
+            letter-spacing: .5px;
+        }
+
+        .brand p {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 3px;
+        }
+
+        .nav-heading {
+            color: #667995;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin: 28px 10px 12px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .nav-links a {
+            color: #9eafc9;
+            text-decoration: none;
+            padding: 12px 13px;
+            border-radius: 9px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: .2s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: white;
+            background: rgba(67, 136, 255, .15);
+        }
+
+        .nav-links a.active {
+            border-left: 3px solid var(--blue);
+        }
+
+        .sidebar-bottom {
+            margin-top: 40px;
+            padding: 15px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .sidebar-bottom p {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .system-online {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--green);
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .online-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--green);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--green);
+        }
+
+        /* MAIN CONTENT */
+
+        .main-content {
+            margin-left: 255px;
+            width: calc(100% - 255px);
+            padding: 30px 34px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .page-title h1 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .page-title p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .live-label {
+            border: 1px solid rgba(32, 201, 151, .3);
+            color: var(--green);
+            background: rgba(32, 201, 151, .08);
+            padding: 9px 13px;
+            border-radius: 20px;
+            font-size: 11px;
+        }
+
+        .admin-link {
+            color: white;
+            background: var(--panel2);
+            text-decoration: none;
+            padding: 10px 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 12px;
+        }
+
+        /* SECTION */
+
+        .section {
+            margin-bottom: 28px;
+            scroll-margin-top: 20px;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            gap: 10px;
+        }
+
+        .section-heading h2 {
+            font-size: 16px;
+        }
+
+        .section-heading p {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 5px;
+        }
+
+        /* STATISTICS */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .stat-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 20px;
+            min-height: 125px;
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .stat-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+            background: rgba(67, 136, 255, .13);
+            color: var(--blue);
+            font-size: 17px;
+        }
+
+        .stat-card h3 {
+            font-size: 27px;
+            margin-top: 13px;
+        }
+
+        .stat-card small {
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        /* PANELS */
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 21px;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 17px;
+        }
+
+        .chart-container {
+            height: 260px;
+            position: relative;
+            margin-top: 20px;
+        }
+
+        /* MONITORING FORM */
+
+        .monitoring-grid {
+            display: grid;
+            grid-template-columns: 1.2fr .8fr;
+            gap: 18px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 17px;
+            margin-top: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-size: 12px;
+            color: #c6d3e8;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #0b172a;
+            color: white;
+            outline: none;
+            font-size: 12px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 2px rgba(67, 136, 255, .12);
+        }
+
+        .form-group input::placeholder {
+            color: #657793;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .analyze-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(100deg, #3479f6, #20b9df);
+            color: white;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .analyze-btn:hover {
+            opacity: .9;
+            transform: translateY(-1px);
+        }
+
+        .analyze-btn:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
+
+        .form-note {
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.6;
+            margin-top: 12px;
+        }
+
+        /* SCANNING */
+
+        .scanning-status {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid var(--border);
+            background: #0b172a;
+            border-radius: 9px;
+            color: var(--muted);
+            font-size: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #scanningStatus.scanning {
+            color: #69a6ff;
+            border-color: rgba(67, 136, 255, .4);
+            animation: scanningPulse 1.5s infinite;
+        }
+
+        #scanningStatus.scanning::after {
+            content: "";
+            position: absolute;
+            left: -45%;
+            top: 0;
+            width: 45%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(67, 136, 255, .2), transparent);
+            animation: scanningLine 1.4s linear infinite;
+            pointer-events: none;
+        }
+
+        #scanningStatus.completed {
+            color: var(--green);
+            border-color: rgba(32, 201, 151, .35);
+        }
+
+        #scanningStatus.failed {
+            color: var(--red);
+            border-color: rgba(255, 91, 112, .35);
+        }
+
+        #scanningStatus.completed::after,
+        #scanningStatus.failed::after {
+            display: none;
+        }
+
+        @keyframes scanningLine {
+            from { left: -45%; }
+            to { left: 100%; }
+        }
+
+        @keyframes scanningPulse {
+            0%, 100% { box-shadow: 0 0 5px rgba(67, 136, 255, .1); }
+            50% { box-shadow: 0 0 18px rgba(67, 136, 255, .25); }
+        }
+
+        /* RESULTS */
+
+        #fraudDetectionResults {
+            min-height: 180px;
+        }
+
+        .result-placeholder {
+            min-height: 130px;
+            display: grid;
+            place-items: center;
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        /* TABLE */
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin-top: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--border);
+            font-size: 11px;
+        }
+
+        th {
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        td {
+            color: #d8e3f5;
+        }
+
+        /* TRANSACTION SIMULATION */
+        .simulation-panel { padding: 22px; }
+
+        .simulation-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .simulation-controls h3 { font-size: 15px; }
+
+        .simulation-controls p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .simulation-actions,
+        .simulation-buttons {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .simulation-status {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .simulation-button {
+            border: 0;
+            border-radius: 8px;
+            padding: 10px 17px;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .simulation-button:hover:not(:disabled) {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+
+        .simulation-button:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+
+        .btn-start { background: #16865c; }
+        .btn-stop { background: #c43d46; }
+
+        .sim-metrics {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 22px;
+        }
+
+        .sim-metric {
+            background: var(--panel2);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--blue);
+            border-radius: 10px;
+            padding: 16px 18px;
+        }
+
+        .sim-metric p {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .sim-metric strong {
+            display: block;
+            margin-top: 7px;
+            color: var(--text);
+            font-size: 27px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .sim-approved { border-left-color: var(--green); }
+        .sim-review { border-left-color: var(--yellow); }
+        .sim-blocked { border-left-color: var(--red); }
+
+        /* FOOTER */
+
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 22px 0;
+            margin-top: 35px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 1100px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .analytics-grid,
+            .monitoring-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .sim-metrics {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 700px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                bottom: auto;
+            }
+
+            .app-layout {
+                display: block;
+            }
+
+            .nav-links {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .sidebar-bottom {
+                margin-top: 15px;
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+                padding: 22px 15px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 14px;
+            }
+
+            .stat-card h3 {
+                font-size: 22px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+
+            .page-title h1 {
+                font-size: 19px;
+            }
+        }
+        .transaction-modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    inset: 0;
+    background: rgba(0,0,0,.8);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.transaction-modal-content {
+    background: #111d31;
+    border: 1px solid rgba(148,170,205,.2);
+    border-radius: 14px;
+    padding: 28px;
+    width: 100%;
+    max-width: 550px;
+    max-height: 85vh;
+    overflow-y: auto;
+    position: relative;
+}
+
+.transaction-modal-content h2 {
+    margin-bottom: 22px;
+    font-size: 20px;
+}
+
+.modal-close {
+    position: absolute;
+    right: 18px;
+    top: 12px;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+.detail-row {
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(148,170,205,.15);
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    font-size: 13px;
+}
+
+.detail-row span:first-child {
+    color: #91a2bd;
+}
+
+.detail-row span:last-child {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+    </style>
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">🛡</div>
+
+            <div>
+                <h2>REAL-TIME FRAUD<br>TRANSACTION ENGINE</h2>
+                <p>Security Intelligence Platform</p>
+            </div>
+        </div>
+
+        <p class="nav-heading">MAIN MENU</p>
+
+        <nav class="nav-links">
+            <a href="#overview" class="active">▦ Dashboard</a>
+            <a href="#monitoring">◎ Transaction Monitoring</a>
+            <a href="#fraud">⚠ Fraud Detection</a>
+            <a href="#analytics">▥ Analytics</a>
+            <a href="#reports">▤ Transaction History</a>
+            <a href="#simulation">▶ Transaction Simulation</a>
+        </nav>
+
+        <p class="nav-heading">SYSTEM</p>
+
+        <nav class="nav-links">
+            <a href="admin-login.html">⚙ Administrator Login</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="system-online">
+                <span class="online-dot"></span>
+                System Monitoring
+            </div>
+
+            <p>Real-time transaction analysis and fraud risk monitoring.</p>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="topbar" id="overview">
+
+            <div class="page-title">
+                <h1>Fraud Detection Dashboard</h1>
+                <p>Real-Time Fraud Transaction Detection Engine</p>
+            </div>
+
+            <div class="topbar-right">
+                <span class="live-label">● LIVE MONITORING</span>
+                <a href="admin-login.html" class="admin-link">Administrator →</a>
+            </div>
+
+        </header>
+
+        <!-- STATISTICS -->
+        <section class="section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>System Overview</h2>
+                    <p>Transaction monitoring at a glance</p>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Total Transactions</span>
+                        <span class="stat-icon">⇄</span>
+                    </div>
+                    <h3 id="totalTransactions">0</h3>
+                    <small>Transactions processed</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Approved Transactions</span>
+                        <span class="stat-icon">✓</span>
+                    </div>
+                    <h3 id="approvedTransactions">0</h3>
+                    <small>Successfully approved</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Fraud Alerts</span>
+                        <span class="stat-icon">⚠</span>
+                    </div>
+                    <h3 id="fraudAlerts">0</h3>
+                    <small>Transactions requiring attention</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Blocked Transactions</span>
+                        <span class="stat-icon">⊘</span>
+                    </div>
+                    <h3 id="blockedTransactions">0</h3>
+                    <small>Transactions blocked</small>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ANALYTICS -->
+        <section class="section" id="analytics">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Transaction Analytics</h2>
+                    <p>Visual overview of transaction activity</p>
+                </div>
+            </div>
+
+            <div class="analytics-grid">
+
+                <div class="panel">
+                    <h3 style="font-size:14px;">Transaction Activity</h3>
+                    <p style="color:var(--muted);font-size:11px;margin-top:5px;">
+                        Transaction monitoring overview
+                    </p>
+
+                    <div class="chart-container">
+                        <canvas id="transactionChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3 style="font-size:14px;">Fraud Distribution</h3>
+                    <p style="color:var(--muted);font-size:11px;margin-top:5px;">
+                        Transaction status distribution
+                    </p>
+
+                    <div class="chart-container">
+                        <canvas id="fraudChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- MONITORING -->
+        <section class="section" id="monitoring">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Real-Time Transaction Monitoring</h2>
+                    <p>Submit transaction details for automated fraud analysis</p>
+                </div>
+            </div>
+
+            <div class="monitoring-grid">
+
+                <div class="panel">
+
+                    <h3 style="font-size:15px;">Transaction Analysis</h3>
+
+                    <p style="font-size:11px;color:var(--muted);margin-top:6px;">
+                        Enter transaction information to begin security screening.
+                    </p>
+
+                    <form id="transactionForm" onsubmit="return false;">
+
+                        <div class="form-grid">
+
+                            
+<div class="form-group">
+    <label for="accountID">Sender Account ID</label>
+    <input type="text" id="accountID"
+           placeholder="Enter sender account ID" required>
+</div>
+
+<div class="form-group">
+    <label for="accountName">Account Name</label>
+    <input type="text" id="accountName"
+           placeholder="Automatically fetched"
+           readonly>
+</div>
+
+<div class="form-group">
+    <label for="accountType">Account Type</label>
+    <input type="text" id="accountType"
+           placeholder="Automatically fetched"
+           readonly>
+</div>
+
+<div class="form-group">
+    <label for="accountBalance">Available Balance</label>
+    <input type="text" id="accountBalance"
+           placeholder="Automatically fetched"
+           readonly>
+</div>
+
+<div class="form-group">
+    <label for="receiverID">Receiver Account ID</label>
+    <input type="text" id="receiverID"
+           placeholder="Enter receiver account ID" required>
+</div>
+
+                            <div class="form-group">
+                                <label for="amount">Transaction Amount</label>
+                                <input
+                                    type="number"
+                                    id="amount"
+                                    min="0.01"
+                                    step="0.01"
+                                    placeholder="Enter amount"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="transactionMinute">Transaction Minute (0–1439)</label>
+                                <input
+                                    type="number"
+                                    id="transactionMinute"
+                                    min="0"
+                                    max="1439"
+                                    placeholder="Example: 600"
+                                    required
+                                >
+                            </div>
+
+                            <div class="full-width">
+                                <button
+                                    type="button"
+                                    id="analyzeBtn"
+                                    class="analyze-btn"
+                                >
+                                    Analyze Transaction →
+                                </button>
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                    <p class="form-note">
+                        Transaction IDs are generated automatically by the system.
+                        All submitted transactions are analyzed by the fraud detection engine.
+                    </p>
+
+                    <div class="scanning-status" id="scanningStatus">
+                        <span id="scanningText">
+                            ● System Ready — Waiting for transaction
+                        </span>
+                    </div>
+
+                </div>
+
+
+<!-- RESULT PANEL -->
+                <div class="panel" id="fraud">
+
+                    <h3 style="font-size:15px;">Fraud Detection Intelligence</h3>
+
+                    <p style="font-size:11px;color:var(--muted);margin-top:6px;">
+                        Automated transaction risk assessment
+                    </p>
+
+                    <div id="fraudDetectionResults">
+                    <div id="balanceStatus"></div>
+                        <div class="result-placeholder">
+                            <div>
+                                <div style="font-size:35px;margin-bottom:12px;">🛡</div>
+                                <strong>Awaiting Transaction Analysis</strong>
+                                <br>
+                                Submit a transaction to view its risk score,
+                                detection status and analysis results.
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- TRANSACTION HISTORY -->
+        <section class="section" id="reports">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Recent Transaction History</h2>
+                    <p>Latest transactions processed by the detection engine</p>
+                </div>
+            </div>
+
+            <div class="panel">
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        
+<thead>
+    <tr>
+        <th>Transaction ID</th>
+        <th>Account ID</th>
+        <th>Account Type</th>
+        <th>Sender ID</th>
+        <th>Receiver Account ID</th>
+        <th>Amount</th>
+        <th>Risk Score</th>
+        <th>Status</th>
+        <th>Detection Reason</th>
+        <th>Action</th>
+    </tr>
+</thead>
+
+
+                        <tbody id="transactionTable">
+    <tr>
+        <td colspan="10" style="text-align:center;color:#91a2bd;">
+            No transactions available yet.
+        </td>
+    </tr>
+</tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+<!-- TRANSACTION SIMULATION -->
+        <section class="section" id="simulation">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Transaction Simulation</h2>
+                    <p>Generate automated test transactions and monitor fraud detection results</p>
+                </div>
+            </div>
+
+            <div class="panel simulation-panel">
+
+                <div class="simulation-controls">
+                    <div>
+                        <h3>Live Simulation</h3>
+                        <p>Automated fraud detection testing</p>
+                    </div>
+
+                    <div class="simulation-actions">
+                        <span id="simulationStatus" class="simulation-status">● Simulation stopped</span>
+
+                        <div class="simulation-buttons">
+                            <button type="button" id="startSimulation"
+                                    class="simulation-button btn-start">▶ Start</button>
+                            <button type="button" id="stopSimulation"
+                                    class="simulation-button btn-stop" disabled>■ Stop</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sim-metrics">
+                    <div class="sim-metric sim-total">
+                        <p>Total Generated</p>
+                        <strong id="simTotal">0</strong>
+                    </div>
+                    <div class="sim-metric sim-approved">
+                        <p>Approved</p>
+                        <strong id="simApproved">0</strong>
+                    </div>
+                    <div class="sim-metric sim-review">
+                        <p>Review</p>
+                        <strong id="simReview">0</strong>
+                    </div>
+                    <div class="sim-metric sim-blocked">
+                        <p>Blocked</p>
+                        <strong id="simBlocked">0</strong>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+                <!-- FOOTER -->
+        <footer>
+            <strong>Real-Time Fraud Transaction Detection Engine</strong>
+            <br>
+            Intelligent Transaction Monitoring | Fraud Risk Analysis | Security Intelligence
+            <br>
+            Academic Project — 2026
+        </footer>
+
+    </main>
+
+</div>
+<!-- TRANSACTION DETAILS MODAL -->
+<div id="transactionModal" class="transaction-modal">
+    <div class="transaction-modal-content">
+
+        <button id="closeTransactionModal"
+                class="modal-close">&times;</button>
+
+        <h2>Transaction Details</h2>
+
+        <div id="transactionDetails"></div>
+
+    </div>
+</div>
+
+
+
+</div>
+<script src="js/app.js"></script>
+
+</body>
+</html>

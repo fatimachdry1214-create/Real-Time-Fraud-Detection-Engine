@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | OneBank Shield</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Inter', sans-serif;
+            background:
+                radial-gradient(ellipse at 80% 0%, #15264a 0%, transparent 40%),
+                #080d1b;
+            color: #edf3ff;
+            padding: 20px;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            background: #111c31;
+            border: 1px solid #202e47;
+            border-radius: 18px;
+            padding: 38px;
+            box-shadow: 0 15px 45px rgba(0,0,0,0.3);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-icon {
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 15px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, #4388ff, #7657e8);
+            border-radius: 16px;
+            font-size: 27px;
+        }
+
+        .logo h1 {
+            font-size: 23px;
+            font-weight: 800;
+        }
+
+        .logo p {
+            color: #22d3ee;
+            font-size: 10px;
+            letter-spacing: 2px;
+            margin-top: 8px;
+        }
+
+        .login-title {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .login-title h2 {
+            font-size: 19px;
+            margin-bottom: 8px;
+        }
+
+        .login-title p {
+            color: #8796b0;
+            font-size: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 19px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 9px;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px;
+            background: #0b1425;
+            border: 1px solid #293951;
+            border-radius: 9px;
+            color: white;
+            outline: none;
+            font-size: 13px;
+        }
+
+        .form-group input:focus {
+            border-color: #4388ff;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 9px;
+            background: linear-gradient(100deg, #3478f6, #6656df);
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 23px;
+            color: #8796b0;
+            font-size: 12px;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            color: #4388ff;
+        }
+
+        .footer {
+            text-align: center;
+            color: #64748b;
+            font-size: 10px;
+            margin-top: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <div class="logo">
+            <div class="logo-icon">🛡</div>
+            <h1>OneBank Shield</h1>
+            <p>FRAUD DETECTION SYSTEM</p>
+        </div>
+
+        <div class="login-title">
+            <h2>Administrator Login</h2>
+            <p>Sign in to access the admin dashboard</p>
+        </div>
+
+        <form id="adminLoginForm">
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input
+                    type="text"
+                    id="username"
+                    placeholder="Enter admin username"
+                    required>
+            </div>
+
+            <div class="form-group">
+    <label for="password">Password</label>
+    <input
+        type="password"
+        id="password"
+        placeholder="Enter password"
+        required>
+
+    <label style="margin-top:12px; display:flex; align-items:center; gap:8px; color:#94a3b8; font-weight:400;">
+        <input type="checkbox" id="showPassword" style="width:auto;">
+        Show Password
+    </label>
+</div>
+<label style="display:flex; align-items:center; gap:8px; color:#94a3b8; font-size:12px; margin-bottom:15px;">
+    <input type="checkbox" id="rememberMe" style="width:auto;">
+    Remember Me
+</label>
+            <button type="submit" class="login-btn">
+                Login to Admin Panel →
+            </button>
+
+        </form>
+
+        <a href="index.html" class="back-link">
+            ← Back to Main Dashboard
+        </a>
+
+        <div class="footer">
+            OneBank Shield © 2026 | Secure Administration
+        </div>
+
+    </div>
+<script>
+    document.getElementById("showPassword").addEventListener("change", function () {
+    document.getElementById("password").type =
+        this.checked ? "text" : "password";
+});
+document.getElementById("adminLoginForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value;
+
+    try {
+        const response = await fetch("http://localhost:8080/api/admin/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                username: username,
+                password: password
+            })
+        });
+
+        const result = await response.json();
+
+        if (response.ok && result.status === "success") {
+if (!result.token) {
+    alert("Login successful, but authentication token is missing!");
+    console.error("Login response:", result);
+    return;
+}
+   const rememberMe =
+    document.getElementById("rememberMe").checked;
+
+if (rememberMe) {
+    localStorage.setItem("adminToken", result.token);
+    sessionStorage.removeItem("adminToken");
+} else {
+    sessionStorage.setItem("adminToken", result.token);
+    localStorage.removeItem("adminToken");
+}
+    alert("Admin login successful!");
+
+    window.location.href = "admin.html";
+}
+        else {
+            alert(result.message || "Invalid username or password.");
+        }
+    } catch (error) {
+        alert("Cannot connect to server. Please start the backend.");
+        console.error(error);
+    }
+});
+</script>
+</body>
+</html>
