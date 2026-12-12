@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Registration | OneBank Shield</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #0b1220;
+            color: white;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 420px;
+            padding: 30px;
+            background: #172238;
+            border-radius: 12px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            margin: 9px 0;
+            border: 1px solid #394967;
+            border-radius: 6px;
+            background: #0b1220;
+            color: white;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Customer Registration</h2>
+
+    <form id="registerForm">
+        <input id="accountID" placeholder="Bank Account ID" required>
+        <input id="accountName" placeholder="Account Holder Name" required>
+        <input id="username" placeholder="Choose Username" required>
+        <input id="password" type="password"
+       placeholder="Create Password (8+ characters)"
+       minlength="8" required>
+
+<label style="display:flex; align-items:center; gap:8px; margin-top:8px;">
+    <input type="checkbox" id="showPassword"
+           style="width:auto; margin:0;">
+    Show Password
+</label>
+
+        <button type="submit">Register Account</button>
+    </form>
+
+    <p id="message"></p>
+</div>
+
+<script>
+    document.getElementById("showPassword").addEventListener("change",
+    function() {
+        document.getElementById("password").type =
+            this.checked ? "text" : "password";
+    }
+);
+document.getElementById("registerForm").addEventListener("submit",
+    async function(event) {
+        event.preventDefault();
+
+        const message = document.getElementById("message");
+
+        const accountID = document.getElementById("accountID").value.trim();
+        const accountName = document.getElementById("accountName").value.trim();
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value;
+
+        try {
+            const response = await fetch(
+                "http://127.0.0.1:8080/api/customer/register",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        accountID,
+                        accountName,
+                        username,
+                        password
+                    })
+                }
+            );
+
+            const result = await response.json();
+
+            message.textContent = result.message ||
+                (result.status === "success"
+                    ? "Registration successful!"
+                    : "Registration failed.");
+
+            message.style.color =
+                response.ok ? "#4ade80" : "#f87171";
+
+        } catch (error) {
+            message.textContent = "Unable to connect to server.";
+            message.style.color = "#f87171";
+        }
+    }
+);
+</script>
+
+</body>
+</html>

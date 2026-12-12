@@ -1,0 +1,1157 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Real-Time Fraud Transaction Detection Engine | OneBank Shield</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --ink:#0d1b2e;
+  --navy:#0b2545;
+  --navy2:#13335c;
+  --paper:#f4f6f9;
+  --white:#fff;
+  --line:#d9e0e9;
+  --muted:#52627a;
+  --blue:#1d5fd1;
+  --green:#0f8a5f;
+  --amber:#a86a0b;
+  --red:#c0323d;
+  --serif:'Source Serif 4',Georgia,'Times New Roman',serif;
+  --sans:'IBM Plex Sans','Segoe UI',Arial,sans-serif;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+html{
+  scroll-behavior:smooth;
+  scroll-padding-top:80px;
+}
+
+body{
+  font-family:var(--sans);
+  color:var(--ink);
+  background:var(--paper);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+
+a{
+  text-decoration:none;
+  color:inherit;
+}
+
+:focus-visible{
+  outline:3px solid #7fb0ff;
+  outline-offset:3px;
+}
+
+.wrap{
+  max-width:1160px;
+  margin:0 auto;
+  padding:0 28px;
+}
+
+/* Header */
+
+header{
+  position:sticky;
+  top:0;
+  z-index:50;
+  background:var(--navy);
+  border-bottom:1px solid rgba(255,255,255,.1);
+}
+
+header .wrap{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  height:68px;
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  color:#fff;
+  font-weight:600;
+  font-size:15px;
+  letter-spacing:.02em;
+}
+
+.brand svg{
+  width:28px;
+  height:28px;
+}
+
+nav{
+  display:flex;
+  align-items:center;
+  gap:28px;
+}
+
+nav a{
+  color:#b9c8dd;
+  font-size:14px;
+  transition:color .2s;
+}
+
+nav a:hover{
+  color:#fff;
+}
+
+nav .nav-cta{
+  color:var(--navy);
+  background:#fff;
+  padding:9px 18px;
+  border-radius:6px;
+  font-weight:500;
+}
+
+nav .nav-cta:hover{
+  background:#e3ecfa;
+  color:var(--navy);
+}
+
+/* Hero */
+
+.hero{
+  background:var(--navy);
+  color:#fff;
+  padding:84px 0 96px;
+  overflow:hidden;
+}
+
+.hero .wrap{
+  display:grid;
+  grid-template-columns:1.05fr .95fr;
+  gap:64px;
+  align-items:center;
+}
+
+.pill{
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  font-size:13px;
+  color:#b9c8dd;
+  border:1px solid rgba(255,255,255,.2);
+  padding:6px 14px;
+  border-radius:99px;
+  margin-bottom:26px;
+}
+
+.pill i{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#3ddc97;
+}
+
+h1{
+  font-family:var(--serif);
+  font-weight:600;
+  font-size:clamp(36px,4.6vw,56px);
+  line-height:1.1;
+  letter-spacing:-.01em;
+  margin-bottom:22px;
+}
+
+.lead{
+  color:#b9c8dd;
+  font-size:17px;
+  max-width:520px;
+  margin-bottom:34px;
+}
+
+.actions{
+  display:flex;
+  gap:14px;
+  flex-wrap:wrap;
+}
+
+.btn{
+  display:inline-block;
+  padding:14px 26px;
+  border-radius:7px;
+  font-weight:500;
+  font-size:15px;
+  transition:background .2s,border-color .2s;
+}
+
+.btn-primary{
+  background:var(--blue);
+  color:#fff;
+}
+
+.btn-primary:hover{
+  background:#2b70e6;
+}
+
+.btn-ghost{
+  border:1px solid rgba(255,255,255,.3);
+  color:#e6eefb;
+}
+
+.btn-ghost:hover{
+  border-color:#fff;
+}
+
+/* Transaction Panel */
+
+.panel{
+  background:#fff;
+  color:var(--ink);
+  border-radius:12px;
+  box-shadow:0 30px 60px -20px rgba(0,0,0,.5);
+  overflow:hidden;
+}
+
+.panel-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:16px 22px;
+  border-bottom:1px solid var(--line);
+  font-size:14px;
+  font-weight:600;
+}
+
+.panel-head span{
+  font-weight:400;
+  color:var(--muted);
+  font-size:13px;
+}
+
+.tx{
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:6px 16px;
+  padding:18px 22px;
+  border-bottom:1px solid var(--line);
+}
+
+.tx:last-child{
+  border-bottom:0;
+}
+
+.tx b{
+  font-weight:500;
+  font-size:15px;
+}
+
+.tx small{
+  color:var(--muted);
+  font-size:13px;
+  grid-column:1;
+}
+
+.chip{
+  font-size:12px;
+  font-weight:600;
+  padding:3px 11px;
+  border-radius:99px;
+  align-self:start;
+}
+
+.chip.ok{
+  background:#dcf4e9;
+  color:#0a6544;
+}
+
+.chip.rv{
+  background:#fbeccd;
+  color:#7d4c05;
+}
+
+.chip.bl{
+  background:#fadde0;
+  color:#962532;
+}
+
+.meter{
+  grid-column:1/-1;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-size:12px;
+  color:var(--muted);
+}
+
+.meter div{
+  flex:1;
+  height:6px;
+  background:#e8edf3;
+  border-radius:3px;
+  overflow:hidden;
+}
+
+.meter span{
+  display:block;
+  height:100%;
+  border-radius:3px;
+}
+
+/* Sections */
+
+section{
+  padding:84px 0;
+}
+
+.white{
+  background:#fff;
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+}
+
+.head{
+  max-width:620px;
+  margin-bottom:46px;
+}
+
+h2{
+  font-family:var(--serif);
+  font-weight:600;
+  font-size:clamp(28px,3.4vw,38px);
+  line-height:1.15;
+  margin-bottom:12px;
+  letter-spacing:-.005em;
+}
+
+.head p{
+  color:var(--muted);
+  font-size:16px;
+}
+
+h3{
+  font-size:17px;
+  font-weight:600;
+  margin-bottom:6px;
+}
+
+/* Features */
+
+.features{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:0 44px;
+}
+
+.feature{
+  padding:26px 0;
+  border-top:2px solid var(--ink);
+  margin-bottom:14px;
+}
+
+.feature p{
+  color:var(--muted);
+  font-size:15px;
+}
+
+/* Workflow */
+
+.steps{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:0;
+  counter-reset:s;
+  position:relative;
+}
+
+.step{
+  padding:0 28px 0 0;
+  position:relative;
+}
+
+.step::before{
+  counter-increment:s;
+  content:counter(s);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  background:var(--navy);
+  color:#fff;
+  font-weight:600;
+  font-size:15px;
+  margin-bottom:20px;
+  position:relative;
+  z-index:1;
+}
+
+.step::after{
+  content:"";
+  position:absolute;
+  top:19px;
+  left:38px;
+  right:0;
+  height:2px;
+  background:var(--line);
+}
+
+.step:last-child::after{
+  display:none;
+}
+
+.step p{
+  color:var(--muted);
+  font-size:15px;
+}
+
+/* Risk Classification */
+.scale{
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:4px;
+  margin-bottom:30px;
+  font-size:13px;
+  font-weight:600;
+  text-align:center;
+}
+
+.scale div{
+  padding:10px 8px;
+  color:#fff;
+}
+
+.scale .a{
+  background:var(--green);
+  border-radius:6px 0 0 6px;
+}
+
+.scale .b{
+  background:#c98a1a;
+}
+
+.scale .c{
+  background:var(--red);
+  border-radius:0 6px 6px 0;
+}
+
+.risk{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:24px;
+}
+
+.rcard{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-top-width:4px;
+  border-radius:8px;
+  padding:26px;
+}
+
+.rcard.a{
+  border-top-color:var(--green);
+}
+
+.rcard.b{
+  border-top-color:#c98a1a;
+}
+
+.rcard.c{
+  border-top-color:var(--red);
+}
+
+.rcard small{
+  display:block;
+  font-size:13px;
+  font-weight:600;
+  color:var(--muted);
+  margin-bottom:4px;
+}
+
+.rcard h3{
+  font-size:20px;
+}
+
+.rcard.a h3{
+  color:var(--green);
+}
+
+.rcard.b h3{
+  color:var(--amber);
+}
+
+.rcard.c h3{
+  color:var(--red);
+}
+
+.rcard p{
+  color:var(--muted);
+  font-size:15px;
+  margin-top:8px;
+}
+
+/* DSA */
+
+.dsa{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:0 56px;
+}
+
+.dsa div{
+  display:grid;
+  grid-template-columns:200px 1fr;
+  gap:20px;
+  padding:20px 0;
+  border-bottom:1px solid var(--line);
+}
+
+.dsa h3{
+  font-size:16px;
+  margin:0;
+  color:var(--navy2);
+}
+
+.dsa p{
+  color:var(--muted);
+  font-size:15px;
+}
+
+/* Technology */
+
+.tech{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+}
+
+.tech span{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:7px;
+  padding:11px 20px;
+  font-weight:500;
+  font-size:15px;
+}
+
+/* CTA */
+
+.cta{
+  background:var(--navy);
+  color:#fff;
+  text-align:center;
+  padding:84px 0;
+}
+
+.cta h2{
+  margin-bottom:14px;
+}
+
+.cta p{
+  color:#b9c8dd;
+  max-width:540px;
+  margin:0 auto 32px;
+  font-size:17px;
+}
+
+.cta .actions{
+  justify-content:center;
+}
+
+/* Footer */
+
+footer{
+  background:#081a33;
+  color:#8ea2bf;
+  text-align:center;
+  font-size:14px;
+  padding:34px 20px;
+  line-height:1.9;
+}
+
+footer strong{
+  color:#fff;
+  font-weight:600;
+  letter-spacing:.03em;
+}
+
+/* Responsive Design */
+
+@media(max-width:980px){
+
+  .hero .wrap{
+    grid-template-columns:1fr;
+    gap:48px;
+  }
+
+  .features{
+    grid-template-columns:repeat(2,1fr);
+  }
+
+  .steps{
+    grid-template-columns:repeat(2,1fr);
+    row-gap:36px;
+  }
+
+  .step:nth-child(2)::after{
+    display:none;
+  }
+
+  .dsa{
+    grid-template-columns:1fr;
+  }
+}
+
+@media(max-width:700px){
+
+  nav a:not(.nav-cta){
+    display:none;
+  }
+
+  .wrap{
+    padding:0 20px;
+  }
+
+  section,.cta{
+    padding:60px 0;
+  }
+
+  .hero{
+    padding:56px 0 64px;
+  }
+
+  .features,.risk,.steps{
+    grid-template-columns:1fr;
+  }
+
+  .step::after{
+    display:none;
+  }
+
+  .dsa div{
+    grid-template-columns:1fr;
+    gap:4px;
+  }
+
+  .scale{
+    font-size:12px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+
+  html{
+    scroll-behavior:auto;
+  }
+
+  *{
+    transition:none!important;
+  }
+}
+
+
+/* Customer and Admin Portal Access */
+.portal-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:24px;
+}
+.portal-card{
+  background:#fff;
+  border:1px solid var(--line);
+  border-top:4px solid var(--blue);
+  border-radius:8px;
+  padding:28px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+}
+.portal-card h3{
+  color:var(--navy);
+  margin:12px 0 8px;
+}
+.portal-card p{
+  color:var(--muted);
+  font-size:15px;
+  margin-bottom:22px;
+}
+.portal-card .btn{margin-top:auto}
+.portal-icon{
+  width:44px;
+  height:44px;
+  display:grid;
+  place-items:center;
+  border-radius:8px;
+  background:#eaf1fc;
+  color:var(--blue);
+  font-size:22px;
+  font-weight:600;
+}
+.portal-links{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-top:24px;
+}
+.portal-links a{
+  color:var(--navy2);
+  font-size:14px;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+footer .footer-links{
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:18px;
+  margin-top:14px;
+}
+footer .footer-links a{color:#c4d2e5}
+footer .footer-links a:hover{color:#fff}
+@media(max-width:980px){
+  .portal-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:700px){
+  .portal-grid{grid-template-columns:1fr}
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header>
+  <div class="wrap">
+
+    <a href="#home" class="brand" aria-label="OneBank Shield home">
+
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M16 2 28 7v8c0 7.5-5 13-12 15C9 28 4 22.5 4 15V7z" fill="#1d5fd1"/>
+        <path d="m10.5 16 4 4 7-8" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+
+      OneBank Shield
+    </a>
+
+    <nav aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#workflow">How it works</a>
+      <a href="#risk">Risk levels</a>
+      <a href="#technology">Technology</a>
+      <a href="#portals">Customer / Admin</a>
+      <a href="login.html">Customer Login</a>
+      <a href="register.html">Register</a>
+      <a href="admin-login.html">Admin</a>
+      <a href="dashboard.html" class="nav-cta">Dashboard</a>
+    </nav>
+
+  </div>
+</header>
+
+<main>
+
+<!-- HERO SECTION -->
+
+<div class="hero" id="home">
+
+  <div class="wrap">
+
+    <div>
+
+      <div class="pill">
+        <i></i>
+        Intelligent banking security
+      </div>
+
+      <h1>Real-time fraud transaction detection engine</h1>
+
+      <p class="lead">
+        OneBank Shield is an academic fraud detection project that analyzes banking transactions, identifies suspicious patterns and calculates risk scores using algorithms and data structures.
+      </p>
+<div class="actions">
+
+    <a href="login.html" class="btn btn-primary">
+      Customer Login
+    </a>
+
+    <a href="register.html" class="btn btn-ghost">
+      Create Customer Account
+    </a>
+
+    <a href="dashboard.html" class="btn btn-ghost">
+      Admin Dashboard
+    </a>
+
+</div>
+
+
+
+
+    </div>
+
+    <!-- SAMPLE TRANSACTION PANEL -->
+
+    <div class="panel" aria-label="Example of engine decisions">
+
+      <div class="panel-head">
+        Transaction analysis
+        <span>Sample output</span>
+      </div>
+
+      <div class="tx">
+
+        <b>Utility bill payment</b>
+        <span class="chip ok">Approved</span>
+
+        <small>Known receiver · normal amount</small>
+
+        <div class="meter">
+          <div>
+            <span style="width:12%;background:var(--green)"></span>
+          </div>
+          Risk 12
+        </div>
+
+      </div>
+
+      <div class="tx">
+
+        <b>Repeated transfers in 5 minutes</b>
+        <span class="chip rv">Review</span>
+
+        <small>High frequency · sliding window</small>
+
+        <div class="meter">
+          <div>
+            <span style="width:44%;background:#c98a1a"></span>
+          </div>
+          Risk 44
+        </div>
+
+      </div>
+
+      <div class="tx">
+
+        <b>Transfer through account cycle</b>
+        <span class="chip bl">Blocked</span>
+
+        <small>Cycle found · large amount</small>
+
+        <div class="meter">
+          <div>
+            <span style="width:78%;background:var(--red)"></span>
+          </div>
+          Risk 78
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- FEATURES SECTION -->
+
+<section id="features">
+
+  <div class="wrap">
+
+    <div class="head">
+      <h2>What the engine does</h2>
+      <p>Key functions implemented in the OneBank Shield project.</p>
+    </div>
+
+    <div class="features">
+
+      <div class="feature">
+        <h3>Real-time transaction analysis</h3>
+        <p>Analyze submitted transactions through the backend and generate a decision based on the calculated risk score.</p>
+      </div>
+
+      <div class="feature">
+        <h3>Fraud pattern detection</h3>
+        <p>Apply detection rules to identify suspicious transaction amounts, repeated activity and possible transaction cycles.</p>
+      </div>
+
+      <div class="feature">
+        <h3>Risk score calculation</h3>
+        <p>Calculate a numerical risk score and classify transactions as Approved, Review or Blocked.</p>
+      </div>
+
+      <div class="feature">
+        <h3>Duplicate detection</h3>
+        <p>Compare transaction fingerprints to identify repeated transaction requests.</p>
+      </div>
+
+      <div class="feature">
+        <h3>Sliding window monitoring</h3>
+        <p>Monitor transaction frequency within a five-minute time window to identify frequent activity.</p>
+      </div>
+
+      <div class="feature">
+        <h3>Account verification</h3>
+        <p>Verify sender and receiver accounts, check account information and validate available balance before an approved transfer.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- WORKFLOW SECTION -->
+
+<section class="white" id="workflow">
+
+  <div class="wrap">
+
+    <div class="head">
+      <h2>How a transaction is checked</h2>
+      <p>Every transaction moves through the same four stages.</p>
+    </div>
+
+    <div class="steps">
+
+      <div class="step">
+        <h3>Account verification</h3>
+        <p>Check sender and receiver account information and validate the sender's balance.</p>
+      </div>
+
+      <div class="step">
+        <h3>Transaction analysis</h3>
+        <p>Analyze transaction amount, account activity, duplicate requests and possible cycles.</p>
+      </div>
+
+      <div class="step">
+        <h3>Risk assessment</h3>
+        <p>Calculate the risk score using the configured fraud detection rules.</p>
+      </div>
+
+      <div class="step">
+        <h3>Final decision</h3>
+        <p>Generate an Approved, Review or Blocked result based on the risk score.</p>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<!-- RISK CLASSIFICATION -->
+
+<section id="risk">
+
+  <div class="wrap">
+
+    <div class="head">
+      <h2>Transaction risk classification</h2>
+      <p>The engine uses risk-score thresholds to classify transactions.</p>
+    </div>
+
+    <div class="scale" aria-hidden="true">
+      <div class="a">0–19</div>
+      <div class="b">20–59</div>
+      <div class="c">60+</div>
+    </div>
+
+    <div class="risk">
+
+      <div class="rcard a">
+        <small>Risk score below 20</small>
+        <h3>Approved</h3>
+        <p>The transaction passes the configured risk checks. If account validation and balance checks also pass, the transfer can be processed.</p>
+      </div>
+
+      <div class="rcard b">
+        <small>Risk score 20–59</small>
+        <h3>Review</h3>
+        <p>The transaction has suspicious indicators and is flagged for further review. The transfer is not processed.</p>
+      </div>
+
+      <div class="rcard c">
+        <small>Risk score 60 or above</small>
+        <h3>Blocked</h3>
+        <p>The transaction reaches the configured blocking threshold and is rejected by the detection engine.</p>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<!-- DATA STRUCTURES AND ALGORITHMS -->
+
+<section class="white" id="data-structures">
+
+  <div class="wrap">
+
+    <div class="head">
+      <h2>Data structures and algorithms</h2>
+      <p>Core computer science concepts used in the detection engine.</p>
+    </div>
+
+    <div class="dsa">
+
+      <div>
+        <h3>Hash map</h3>
+        <p>Stores and retrieves transaction records and fingerprints for duplicate checking.</p>
+      </div>
+
+      <div>
+        <h3>Queue / sliding window</h3>
+        <p>Helps track recent transaction activity within a defined time period.</p>
+      </div>
+
+      <div>
+        <h3>Graph</h3>
+        <p>Represents relationships between accounts and transaction connections.</p>
+      </div>
+
+      <div>
+        <h3>Depth-first search</h3>
+        <p>Traverses the transaction graph to detect suspicious cycles.</p>
+      </div>
+
+      <div>
+        <h3>Priority queue</h3>
+        <p>Helps identify and access high-priority risk alerts.</p>
+      </div>
+
+      <div>
+        <h3>Risk scoring algorithm</h3>
+        <p>Combines configured risk indicators to calculate a transaction risk score.</p>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<!-- TECHNOLOGY STACK -->
+
+<section id="technology">
+
+  <div class="wrap">
+
+    <div class="head">
+      <h2>Technology stack</h2>
+      <p>Technologies used to develop the academic project.</p>
+    </div>
+
+    <div class="tech">
+      <span>C++17</span>
+      <span>HTML5</span>
+      <span>CSS3</span>
+      <span>JavaScript</span>
+      <span>MariaDB</span>
+      <span>MySQL / XAMPP</span>
+      <span>CMake</span>
+      <span>REST API</span>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- CUSTOMER AND ADMIN PORTALS -->
+
+<section class="white" id="portals">
+
+  <div class="wrap">
+
+    <div class="head">
+      <h2>Customer and administrator portals</h2>
+      <p>Choose the portal that matches your role in the OneBank Shield demonstration system.</p>
+    </div>
+
+    <div class="portal-grid">
+
+      <div class="portal-card">
+        <div class="portal-icon" aria-hidden="true">C</div>
+        <h3>Customer Portal</h3>
+        <p>Customers can sign in, view their linked account information, submit a demonstration transaction and check their transaction history.</p>
+        <a href="login.html" class="btn btn-primary">Customer Login</a>
+        <div class="portal-links">
+          <a href="register.html">Create customer account</a>
+        </div>
+      </div>
+
+      <div class="portal-card">
+        <div class="portal-icon" aria-hidden="true">A</div>
+        <h3>Admin Portal</h3>
+        <p>Administrators can access system-wide transaction monitoring, fraud alerts, risk classifications, analytics and transaction records.</p>
+        <a href="admin-login.html" class="btn btn-primary">Admin Login</a>
+        <div class="portal-links">
+          <a href="dashboard.html">Open admin dashboard</a>
+        </div>
+      </div>
+
+      <div class="portal-card">
+        <div class="portal-icon" aria-hidden="true">↗</div>
+        <h3>Project Dashboard</h3>
+        <p>Open the dashboard experience to review transaction analysis and the fraud detection results available in the project.</p>
+        <a href="dashboard.html" class="btn btn-primary">Open Dashboard</a>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<!-- CALL TO ACTION -->
+
+<div class="cta">
+
+  <div class="wrap">
+
+    <h2>Explore the fraud detection dashboard</h2>
+
+    <p>
+      Open the project dashboard to submit a transaction, view its risk assessment and explore the detection results.
+    </p>
+
+    <div class="actions">
+
+      <a href="dashboard.html" class="btn btn-primary">
+        Open dashboard
+      </a>
+
+      <a href="admin-login.html" class="btn btn-ghost">
+        Admin login
+      </a>
+
+    </div>
+
+  </div>
+</div>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer>
+
+  <strong>OneBank Shield</strong><br>
+
+  Real-Time Fraud Transaction Detection Engine<br>
+
+  Designed for banking transaction risk analysis
+
+  <div class="footer-links" aria-label="Portal links">
+    <a href="login.html">Customer Login</a>
+    <a href="register.html">Register</a>
+    <a href="admin-login.html">Admin Login</a>
+    <a href="dashboard.html">Dashboard</a>
+  </div>
+
+</footer>
+
+</body>
+</html>

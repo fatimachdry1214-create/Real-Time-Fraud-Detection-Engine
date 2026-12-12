@@ -1,0 +1,591 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OneBank Shield | Customer Dashboard</title>
+
+<style>
+* { box-sizing:border-box; margin:0; padding:0; font-family:Arial,sans-serif; }
+
+body { background:#081426; color:white; min-height:100vh; }
+
+header {
+    background:#13243b;
+    padding:20px 5%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:1px solid #29415f;
+}
+
+header h2 { color:#48b8ff; }
+
+button {
+    border:0;
+    border-radius:7px;
+    padding:11px 17px;
+    cursor:pointer;
+    background:#1689d5;
+    color:white;
+    font-weight:bold;
+}
+
+.logout { background:#c74655; }
+
+.container { max-width:1100px; margin:30px auto; padding:0 20px; }
+
+.welcome { margin-bottom:25px; }
+.welcome p { color:#aabbd0; margin-top:8px; }
+
+.cards {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:18px;
+    margin-bottom:25px;
+}
+
+.card, .panel {
+    background:#13243b;
+    border:1px solid #29415f;
+    border-radius:12px;
+    padding:22px;
+}
+
+.card p { color:#aabbd0; margin-bottom:12px; }
+.card h2 { color:#48b8ff; }
+
+.panel { margin-bottom:22px; }
+
+.panel h3 { margin-bottom:20px; color:#48b8ff; }
+
+.form-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:16px;
+}
+
+label { display:block; margin-bottom:8px; }
+
+input, select {
+    width:100%;
+    padding:12px;
+    border-radius:7px;
+    border:1px solid #405674;
+    background:#09182b;
+    color:white;
+}
+
+.form-button { margin-top:20px; }
+
+#message { margin-top:15px; color:#62e6a0; }
+
+table { width:100%; border-collapse:collapse; }
+
+th, td {
+    padding:12px;
+    border-bottom:1px solid #29415f;
+    text-align:left;
+}
+
+th { color:#48b8ff; }
+
+.table-wrap { overflow-x:auto; }
+
+@media(max-width:600px) {
+    header { gap:12px; flex-wrap:wrap; }
+}
+
+/* PROFESSIONAL TRANSACTION RECEIPT */
+
+.receipt-header {
+    text-align: center;
+    padding: 20px;
+}
+
+.receipt-header h2 {
+    color: #173b70;
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+.receipt-header h3 {
+    letter-spacing: 2px;
+    color: #243b53;
+}
+
+.receipt-header p {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.receipt-status {
+    text-align: center;
+    margin: 15px 0;
+    padding: 12px;
+    background: #e8f7ee;
+    color: #16834a;
+    font-weight: bold;
+    border-radius: 8px;
+}
+
+.receipt-details {
+    padding: 15px 25px;
+    background: #f8fafc;
+    border-radius: 10px;
+    line-height: 1.8;
+}
+
+.receipt-details p {
+    border-bottom: 1px solid #e2e8f0;
+    padding: 8px 0;
+    overflow-wrap: anywhere;
+}
+
+.receipt-footer {
+    text-align: center;
+    margin-top: 20px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.receipt-actions {
+    text-align: center;
+    margin-top: 20px;
+}
+
+
+/* RECEIPT TEXT VISIBILITY FIX */
+
+#receiptPanel {
+    background: #14243d;
+    color: #ffffff;
+}
+
+#receiptPanel .receipt-header h2,
+#receiptPanel .receipt-header h3 {
+    color: #ffffff !important;
+}
+
+#receiptPanel .receipt-header p,
+#receiptPanel .receipt-footer {
+    color: #cbd5e1 !important;
+}
+
+#receiptPanel .receipt-details {
+    background: #ffffff !important;
+    color: #1e293b !important;
+}
+
+#receiptPanel .receipt-details p,
+#receiptPanel .receipt-details strong,
+#receiptPanel .receipt-details span {
+    color: #1e293b !important;
+}
+
+#receiptPanel .receipt-details p {
+    border-bottom: 1px solid #e2e8f0;
+}
+
+#receiptPanel .receipt-status {
+    color: #166534 !important;
+}
+
+@media print {
+    body {
+        background: white !important;
+        color: #111827 !important;
+    }
+
+    body * {
+        visibility: hidden;
+    }
+
+    #receiptPanel,
+    #receiptPanel * {
+        visibility: visible;
+        color: #111827 !important;
+    }
+
+    #receiptPanel {
+        display: block !important;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 25px;
+        background: white !important;
+        color: #111827 !important;
+        border: 1px solid #ddd;
+        box-shadow: none;
+        box-sizing: border-box;
+    }
+
+    .receipt-header h2 {
+        color: #173b70 !important;
+    }
+
+    .receipt-header h3 {
+        color: #243b53 !important;
+    }
+
+    .receipt-header p,
+    .receipt-footer {
+        color: #475569 !important;
+    }
+
+    .receipt-details {
+        background: #f8fafc !important;
+    }
+
+    .receipt-details p {
+        color: #111827 !important;
+        border-bottom: 1px solid #ddd;
+    }
+
+    .receipt-status {
+        background: #fef3c7 !important;
+        color: #92400e !important;
+    }
+
+    .receipt-actions {
+        display: none !important;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>ONEBANK SHIELD</h2>
+    <button class="logout" onclick="logout()">Logout</button>
+</header>
+
+<div class="container">
+
+    <div class="welcome">
+        <h1>Customer Dashboard</h1>
+        <p>Welcome to your secure banking portal.</p>
+    </div>
+
+    <div class="cards">
+        <div class="card">
+            <p>Account ID</p>
+            <h2 id="accountID">Loading...</h2>
+        </div>
+
+        <div class="card">
+            <p>Account Holder</p>
+            <h2 id="accountName">Loading...</h2>
+        </div>
+
+        <div class="card">
+            <p>Account Type</p>
+            <h2 id="accountType">Loading...</h2>
+        </div>
+
+        <div class="card">
+            <p>Available Balance</p>
+            <h2 id="balance">Loading...</h2>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>Make a Transaction</h3>
+
+        <form id="transactionForm">
+            <div class="form-grid">
+
+                <div>
+                    <label>Receiver Account ID</label>
+                    <input id="receiverID" required placeholder="Enter receiver account ID">
+                </div>
+
+                <div>
+                    <label>Amount (PKR)</label>
+                    <input id="amount" type="number" min="1" step="0.01" required placeholder="Enter amount">
+                </div>
+
+            </div>
+
+            <button class="form-button" type="submit" id="sendButton">
+                Send Transaction
+            </button>
+
+            <p id="message" role="status"></p>
+        </form>
+    </div>
+
+<div class="panel" id="receiptPanel" style="display:none;">
+    <div class="receipt-header">
+        <h2>🛡️ OneBank Shield</h2>
+        <h3>TRANSACTION RECEIPT</h3>
+        <p>Real-Time Fraud Transaction Detection Engine</p>
+        <hr>
+    </div>
+
+    <div class="receipt-status">
+        <span id="receiptStatus"></span>
+    </div>
+
+    <div class="receipt-details">
+        <p><strong>Transaction ID:</strong> <span id="receiptID"></span></p>
+        <p><strong>Date & Time:</strong> <span id="receiptDate"></span></p>
+        <p><strong>Sender Account:</strong> <span id="receiptSender"></span></p>
+        <p><strong>Receiver Account:</strong> <span id="receiptReceiver"></span></p>
+        <p><strong>Transaction Amount:</strong> Rs. <span id="receiptAmount"></span></p>
+        <p><strong>Fraud Risk Score:</strong> <span id="receiptRisk"></span></p>
+        <p><strong>Detection Reasons:</strong> <span id="receiptReasons"></span></p>
+    </div>
+
+    <div class="receipt-footer">
+        <p>Thank you for using OneBank Shield.</p>
+        <p>Computer-generated transaction receipt.</p>
+    </div>
+
+    <div class="receipt-actions">
+        <button type="button" onclick="window.print()">Print Receipt</button>
+
+<button type="button" onclick="downloadReceiptPDF()">
+    Download PDF
+</button>
+    </div>
+</div>
+
+    <div class="panel">
+        <h3>My Transaction History</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Transaction ID</th>
+                        <th>Receiver</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="historyBody">
+                    <tr><td colspan="4">History will appear here.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const API = "http://127.0.0.1:8080";
+const token = sessionStorage.getItem("customerToken");
+const accountID = sessionStorage.getItem("customerAccountID");
+
+if (!token || !accountID) {
+    window.location.href = "login.html";
+}
+window.addEventListener("pageshow", function () {
+    if (!sessionStorage.getItem("customerToken") ||
+        !sessionStorage.getItem("customerAccountID")) {
+        window.location.replace("login.html");
+    }
+});
+document.getElementById("accountID").textContent = accountID || "Unavailable";
+
+function logout() {
+    sessionStorage.removeItem("customerToken");
+    sessionStorage.removeItem("customerAccountID");
+    window.location.href = "login.html";
+}
+
+async function loadAccount() {
+    try {
+        const response = await fetch(
+            `${API}/api/account?id=${encodeURIComponent(accountID)}`,
+            {
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Could not load account.");
+        }
+
+        const account = result.account || result;
+
+        document.getElementById("accountName").textContent =
+            account.accountName || account.account_name || "Unavailable";
+
+        document.getElementById("accountType").textContent =
+            account.accountType || account.account_type || "Unavailable";
+
+        const balance =
+            account.balance ?? account.accountBalance ?? account.account_balance;
+
+        document.getElementById("balance").textContent =
+            balance === undefined ? "Unavailable" :
+            "PKR " + Number(balance).toLocaleString();
+
+    } catch(error) {
+        document.getElementById("accountName").textContent = "Load failed";
+        document.getElementById("accountType").textContent = "Load failed";
+        document.getElementById("balance").textContent = "Load failed";
+        console.error(error);
+    }
+}
+
+document.getElementById("transactionForm")
+.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const message = document.getElementById("message");
+    const sendButton = document.getElementById("sendButton");
+
+    const receiverID = document.getElementById("receiverID").value.trim();
+    const amount = Number(document.getElementById("amount").value);
+
+    if (!receiverID || receiverID === accountID || !Number.isFinite(amount) || amount <= 0) {
+        message.style.color = "#ff8585";
+        message.textContent = "Enter a valid receiver and positive amount.";
+        return;
+    }
+
+    sendButton.disabled = true;
+    message.textContent = "Analyzing transaction...";
+
+    try {
+        const response = await fetch(`${API}/api/analyze`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + token
+            },
+            body: JSON.stringify({
+    accountID: accountID,
+    receiverID: receiverID,
+    amount: amount,
+    transactionMinute: new Date().getHours() * 60 + new Date().getMinutes(),
+    simulation: false
+})
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Transaction failed.");
+        }
+
+        message.style.color = "#62e6a0";
+        message.textContent =
+    "Transaction result: " + (result.transactionStatus || "Processed") +
+    " | Risk Score: " + (result.riskScore ?? "N/A");
+// Display Transaction Receipt
+document.getElementById("receiptID").textContent =
+    result.transactionID || "N/A";
+
+document.getElementById("receiptDate").textContent =
+    result.transactionDateTime || "N/A";
+
+document.getElementById("receiptSender").textContent =
+    result.senderID || "N/A";
+
+document.getElementById("receiptReceiver").textContent =
+    result.receiverID || "N/A";
+
+document.getElementById("receiptAmount").textContent =
+    result.amount ?? "N/A";
+
+document.getElementById("receiptRisk").textContent =
+    result.riskScore ?? "N/A";
+
+document.getElementById("receiptStatus").textContent =
+    result.transactionStatus || "N/A";
+
+document.getElementById("receiptReasons").textContent =
+    Array.isArray(result.detectionReasons)
+        ? result.detectionReasons.join(", ")
+        : (result.detectionReasons || "No detection reasons");
+
+document.getElementById("receiptPanel").style.display = "block";
+        document.getElementById("transactionForm").reset();
+
+        await loadAccount();
+        await loadHistory();
+
+    } catch(error) {
+        message.style.color = "#ff8585";
+        message.textContent = error.message;
+    } finally {
+        sendButton.disabled = false;
+    }
+});
+
+
+async function loadHistory() {
+    const historyBody = document.getElementById("historyBody");
+
+    try {
+        const response = await fetch(
+            "http://127.0.0.1:8080/api/customer/transactions",
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " +
+                        sessionStorage.getItem("customerToken")
+                }
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            historyBody.innerHTML =
+                '<tr><td colspan="4">Unable to load transaction history.</td></tr>';
+            return;
+        }
+
+        if (!result.transactions || result.transactions.length === 0) {
+            historyBody.innerHTML =
+                '<tr><td colspan="4">No transactions found.</td></tr>';
+            return;
+        }
+
+        historyBody.innerHTML = result.transactions.map(tx => `
+            <tr>
+                <td>${tx.transactionID}</td>
+                <td>${tx.receiverID}</td>
+                <td>Rs. ${Number(tx.amount).toLocaleString()}</td>
+                <td>${tx.status}</td>
+            </tr>
+        `).join("");
+
+    } catch (error) {
+        console.error("History error:", error);
+
+        historyBody.innerHTML =
+            '<tr><td colspan="4">Connection error. Please try again.</td></tr>';
+    }
+}
+
+loadAccount();
+loadHistory();
+function downloadReceiptPDF() {
+    const receipt = document.getElementById("receiptPanel");
+
+    if (!receipt || receipt.style.display === "none") {
+        alert("Please generate a transaction receipt first.");
+        return;
+    }
+
+    window.print();
+}
+</script>
+
+</body>
+</html>

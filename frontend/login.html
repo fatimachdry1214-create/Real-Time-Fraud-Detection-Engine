@@ -1,0 +1,197 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OneBank Shield | Customer Login</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #081426;
+            color: white;
+        }
+
+        .login-box {
+            width: 380px;
+            max-width: 92%;
+            padding: 35px;
+            background: #13243b;
+            border: 1px solid #29415f;
+            border-radius: 14px;
+            box-shadow: 0 12px 35px #0005;
+        }
+
+        h1 {
+            text-align: center;
+            color: #48b8ff;
+            font-size: 25px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #aabbd0;
+            margin-bottom: 28px;
+        }
+
+        label {
+            display: block;
+            margin: 16px 0 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border-radius: 7px;
+            border: 1px solid #405674;
+            background: #09182b;
+            color: white;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #48b8ff;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 24px;
+            border: none;
+            border-radius: 7px;
+            background: #1689d5;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0874bb;
+        }
+
+        #message {
+            margin-top: 17px;
+            text-align: center;
+            font-size: 14px;
+            color: #ff8585;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-box">
+        <h1>ONEBANK SHIELD</h1>
+        <p class="subtitle">Customer Login Portal</p>
+
+        <form id="loginForm">
+            <label for="username">Username</label>
+            <input
+                type="text"
+                id="username"
+                required
+                autocomplete="username"
+                placeholder="Enter username"
+            >
+
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                required
+                autocomplete="current-password"
+                placeholder="Enter password"
+            >
+
+<label style="display:flex; align-items:center; gap:8px; margin-top:12px; cursor:pointer;">
+    <input
+        type="checkbox"
+        id="showPassword"
+        style="width:auto; margin:0;"
+    >
+    <span>Show Password</span>
+</label>
+            <button type="submit" id="loginButton">
+                Login
+            </button>
+        </form>
+
+        <p id="message" role="status"></p>
+    </div>
+
+    <script>
+        const loginForm = document.getElementById("loginForm");
+        const message = document.getElementById("message");
+        const loginButton = document.getElementById("loginButton");
+
+        loginForm.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const username = document.getElementById("username").value.trim();
+            const password = document.getElementById("password").value;
+
+            message.textContent = "";
+            loginButton.disabled = true;
+            loginButton.textContent = "Logging in...";
+
+            try {
+                const response = await fetch(
+                    "http://127.0.0.1:8080/api/customer/login",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            username: username,
+                            password: password
+                        })
+                    }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok || result.status !== "success") {
+                    throw new Error(
+                        result.message || "Login failed."
+                    );
+                }
+
+                sessionStorage.setItem("customerToken", result.token);
+                sessionStorage.setItem("customerAccountID", result.accountID);
+window.location.href = "customer-dashboard.html";
+                message.style.color = "#62e6a0";
+                message.textContent = "Login successful!";
+
+                // Dashboard will be connected in the next step.
+            }
+            catch (error) {
+                message.style.color = "#ff8585";
+                message.textContent = error.message;
+            }
+            finally {
+                loginButton.disabled = false;
+                loginButton.textContent = "Login";
+            }
+        });
+    </script>
+<script>
+document.getElementById("showPassword").addEventListener("change", function () {
+    document.getElementById("password").type =
+        this.checked ? "text" : "password";
+});
+</script>
+</body>
+</html>
