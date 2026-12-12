@@ -260,8 +260,8 @@ bool connectDatabase()
     unsigned int port = dbPort ?
         static_cast<unsigned int>(stoi(dbPort)) : 3306;
 
-    my_bool ssl = 0;
-    my_bool verify = 0;
+    bool ssl = false;
+bool verify = false;
 
     // Enable SSL only when DB_SSL=true
     if (dbSSL && string(dbSSL) == "true")
