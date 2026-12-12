@@ -232,6 +232,7 @@ struct AlertCompare
 priority_queue<Alert, vector<Alert>, AlertCompare> alertQueue;
 // MariaDB Database Connection
 MYSQL* conn = nullptr;
+
 bool connectDatabase()
 {
     conn = mysql_init(nullptr);
@@ -247,8 +248,10 @@ bool connectDatabase()
     const char* dbPassword = getenv("DB_PASSWORD");
     const char* dbName = getenv("DB_NAME");
     const char* dbPort = getenv("DB_PORT");
+    const char* dbSSL = getenv("DB_SSL");
+    const char* dbSSLCA = getenv("DB_SSL_CA");
 
-    // Local settings for development
+    // Local development defaults
     if (!dbHost) dbHost = "127.0.0.1";
     if (!dbUser) dbUser = "root";
     if (!dbPassword) dbPassword = "";
@@ -256,11 +259,25 @@ bool connectDatabase()
 
     unsigned int port = dbPort ?
         static_cast<unsigned int>(stoi(dbPort)) : 3306;
-my_bool ssl = 0;
-my_bool verify = 0;
 
-mysql_options(conn, MYSQL_OPT_SSL_ENFORCE, &ssl);
-mysql_options(conn, MYSQL_OPT_SSL_VERIFY_SERVER_CERT, &verify);
+    my_bool ssl = 0;
+    my_bool verify = 0;
+
+    // Enable SSL only when DB_SSL=true
+    if (dbSSL && string(dbSSL) == "true")
+    {
+        ssl = 1;
+        verify = 1;
+
+        if (!dbSSLCA)
+            dbSSLCA = "/app/database/isrgrootx1.pem";
+
+        mysql_options(conn, MYSQL_OPT_SSL_CA, dbSSLCA);
+    }
+
+    mysql_options(conn, MYSQL_OPT_SSL_ENFORCE, &ssl);
+    mysql_options(conn, MYSQL_OPT_SSL_VERIFY_SERVER_CERT, &verify);
+
     if (mysql_real_connect(
         conn,
         dbHost,

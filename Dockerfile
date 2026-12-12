@@ -17,6 +17,9 @@ WORKDIR /app
 
 COPY . .
 
+# Verify TiDB CA certificate exists
+RUN test -f /app/database/isrgrootx1.pem
+
 RUN cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 
 RUN cmake --build build -j2
