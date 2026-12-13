@@ -1061,14 +1061,26 @@ response["token"] = token;
 
 res.set_content(response.dump(4), "application/json");
         }
-        catch (...)
-        {
-            res.status = 400;
-            res.set_content(
-                R"({"status":"error","message":"Login failed."})",
-                "application/json"
-            );
-        }
+       catch (const std::exception& e)
+{
+    cerr << "ADMIN LOGIN ERROR: " << e.what() << endl;
+
+    res.status = 400;
+    res.set_content(
+        R"({"status":"error","message":"Login failed."})",
+        "application/json"
+    );
+}
+catch (...)
+{
+    cerr << "ADMIN LOGIN ERROR: Unknown exception" << endl;
+
+    res.status = 400;
+    res.set_content(
+        R"({"status":"error","message":"Login failed."})",
+        "application/json"
+    );
+}
     }
 );
 // Admin Dashboard Statistics
