@@ -724,7 +724,7 @@ const transaction = {
     try {
 
         const response = await fetch(
-            "http://localhost:8080/api/analyze",
+           "https://humble-ranger-9383.de.deplexo.com/api/analyze",
             {
                 method: "POST",
                 headers: {
