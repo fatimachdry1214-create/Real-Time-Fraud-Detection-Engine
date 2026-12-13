@@ -260,8 +260,8 @@ bool connectDatabase()
     unsigned int port = dbPort ?
         static_cast<unsigned int>(stoi(dbPort)) : 3306;
 
-    bool ssl = false;
-bool verify = false;
+    my_bool ssl = 0;
+    my_bool verify = 0;
 
     // Enable SSL only when DB_SSL=true
     if (dbSSL && string(dbSSL) == "true")
@@ -374,11 +374,11 @@ int main()
     httplib::Server server;
 
     // CORS settings
-   server.set_default_headers({
-    {"Access-Control-Allow-Origin", "*"},
-    {"Access-Control-Allow-Methods", "GET, POST, OPTIONS"},
-    {"Access-Control-Allow-Headers", "Content-Type, Authorization, X-Admin-Setup-Secret"}
-});
+    server.set_default_headers({
+        {"Access-Control-Allow-Origin", "*"},
+        {"Access-Control-Allow-Methods", "GET, POST, OPTIONS"},
+        {"Access-Control-Allow-Headers", "Content-Type, Authorization"}
+    });
 
     server.Options("/api/.*",
         [](const httplib::Request& req, httplib::Response& res)
@@ -830,6 +830,19 @@ server.Post("/api/admin/create",
     {
         try
         {
+            const char* setupSecret = std::getenv("ADMIN_SETUP_SECRET");
+
+if (setupSecret == nullptr || strlen(setupSecret) == 0 ||
+    !req.has_header("X-Admin-Setup-Secret") ||
+    req.get_header_value("X-Admin-Setup-Secret") != setupSecret)
+{
+    res.status = 403;
+    res.set_content(
+        R"({"status":"error","message":"Unauthorized admin setup."})",
+        "application/json"
+    );
+    return;
+}
             json data = json::parse(req.body);
 
 
