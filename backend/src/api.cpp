@@ -374,11 +374,11 @@ int main()
     httplib::Server server;
 
     // CORS settings
-    server.set_default_headers({
-        {"Access-Control-Allow-Origin", "*"},
-        {"Access-Control-Allow-Methods", "GET, POST, OPTIONS"},
-        {"Access-Control-Allow-Headers", "Content-Type, Authorization"}
-    });
+   server.set_default_headers({
+    {"Access-Control-Allow-Origin", "*"},
+    {"Access-Control-Allow-Methods", "GET, POST, OPTIONS"},
+    {"Access-Control-Allow-Headers", "Content-Type, Authorization, X-Admin-Setup-Secret"}
+});
 
     server.Options("/api/.*",
         [](const httplib::Request& req, httplib::Response& res)
