@@ -863,7 +863,7 @@ if (setupSecret == nullptr || strlen(setupSecret) == 0 ||
             lock_guard<mutex> lock(recordsMutex);
 
            if (mysql_query(conn, "SELECT admin_id FROM admins LIMIT 1") != 0)
-    throw runtime_error("Admin database check failed.");
+    throw runtime_error(string("Admin database check failed: ") + mysql_error(conn));
 
 MYSQL_RES* check = mysql_store_result(conn);
 
