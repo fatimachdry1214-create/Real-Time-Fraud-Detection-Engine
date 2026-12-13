@@ -444,7 +444,7 @@ accountIDInput.addEventListener("blur", async function () {
         }
 
         const response = await fetch(
-            "http://localhost:8080/api/account?id=" +
+            "https://humble-ranger-9383.de.deplexo.com/api/account?id=" +
             encodeURIComponent(accountID),
             {
                 method: "GET",
