@@ -559,6 +559,7 @@ if (!authorized)
 server.Post("/api/customer/register",
     [](const httplib::Request& req, httplib::Response& res)
 {
+    cout << "CUSTOMER REGISTER ROUTE HIT" << endl;
     MYSQL_STMT* checkStmt = nullptr;
     MYSQL_STMT* insertStmt = nullptr;
 
