@@ -625,6 +625,9 @@ server.Post("/api/customer/register",
             throw runtime_error("Account result failed.");
 
         int result = mysql_stmt_fetch(checkStmt);
+        cout << "ACCOUNT FETCH RESULT: " << result << endl;
+cout << "ACCOUNT NAME FROM DB: " << databaseName << endl;
+cout << "ACCOUNT NAME ENTERED: " << accountName << endl;
         mysql_stmt_close(checkStmt);
         checkStmt = nullptr;
 
