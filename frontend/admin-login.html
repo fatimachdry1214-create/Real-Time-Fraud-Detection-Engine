@@ -248,9 +248,9 @@ if (rememberMe) {
             alert(result.message || "Invalid username or password.");
         }
     } catch (error) {
-        alert("Cannot connect to server. Please start the backend.");
-        console.error(error);
-    }
+    console.error("LOGIN CONNECTION ERROR:", error);
+    alert("Login request failed. Check browser Console (F12).");
+}
 });
 </script>
 </body>
