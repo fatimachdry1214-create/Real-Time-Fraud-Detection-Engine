@@ -568,6 +568,7 @@ server.Post("/api/customer/register",
         string accountID = data.at("accountID");
         string accountName = data.at("accountName");
         string username = data.at("username");
+        string email = data.at("email");
         string password = data.at("password");
 
         if (accountID.empty() || accountName.empty() ||
