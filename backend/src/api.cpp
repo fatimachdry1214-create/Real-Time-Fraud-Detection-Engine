@@ -947,6 +947,7 @@ if (exists)
 server.Post("/api/admin/login",
     [](const httplib::Request& req, httplib::Response& res)
     {
+        cerr << "ADMIN LOGIN REQUEST RECEIVED" << endl;
         try
         {
             json data = json::parse(req.body);
