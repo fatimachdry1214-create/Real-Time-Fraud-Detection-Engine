@@ -36,6 +36,7 @@ bool secureRandomBytes(unsigned char* buffer, size_t length)
         BCRYPT_USE_SYSTEM_PREFERRED_RNG
     ) >= 0;
 #else
+    
     return RAND_bytes(buffer, static_cast<int>(length)) == 1;
 #endif
 }
