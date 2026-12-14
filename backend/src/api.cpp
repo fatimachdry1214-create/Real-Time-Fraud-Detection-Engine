@@ -971,13 +971,18 @@ server.Post("/api/admin/login",
             const char* query =
                 "SELECT password_hash FROM admins WHERE username = ?";
 
-            if (!stmt ||
-                mysql_stmt_prepare(stmt, query, strlen(query)) != 0)
-            {
-                if (stmt) mysql_stmt_close(stmt);
-                throw runtime_error("Login query failed.");
-            }
+           if (!stmt)
+    throw runtime_error("Statement initialization failed.");
 
+if (mysql_stmt_prepare(stmt, query, strlen(query)) != 0)
+{
+    string error = mysql_stmt_error(stmt);
+    mysql_stmt_close(stmt);
+
+    throw runtime_error(
+        "Login query preparation failed: " + error
+    );
+}
             MYSQL_BIND input{};
             unsigned long usernameLen = username.length();
 
