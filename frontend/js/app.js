@@ -899,3 +899,68 @@ document.getElementById("transactionModal")
         }
 
     });
+
+// CUSTOMER LOGIN
+const customerLoginBtn = document.getElementById("customerLoginBtn");
+
+if (customerLoginBtn) {
+
+    customerLoginBtn.addEventListener("click", async function (event) {
+
+        event.preventDefault();
+
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value;
+
+        if (!username || !password) {
+            alert("Please enter username and password.");
+            return;
+        }
+
+        customerLoginBtn.disabled = true;
+        customerLoginBtn.textContent = "Logging in...";
+
+        try {
+
+            const response = await fetch(
+                "https://humble-ranger-9383.de.deplexo.com/api/customer/login",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        password: password
+                    })
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "Login failed.");
+            }
+
+            sessionStorage.setItem("customerToken", result.token);
+            sessionStorage.setItem("customerAccountID", result.accountID);
+
+            alert("Customer login successful!");
+
+            window.location.href = "customer-dashboard.html";
+
+        } catch (error) {
+
+            console.error("Customer Login Error:", error);
+            alert("Login failed: " + error.message);
+
+        } finally {
+
+            customerLoginBtn.disabled = false;
+            customerLoginBtn.textContent = "Login";
+
+        }
+
+    });
+
+}
