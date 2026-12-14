@@ -532,7 +532,7 @@ async function loadHistory() {
 
     try {
         const response = await fetch(
-            "http://127.0.0.1:8080/api/customer/transactions",
+            `${API}/api/customer/transactions`,
             {
                 method: "GET",
                 headers: {
