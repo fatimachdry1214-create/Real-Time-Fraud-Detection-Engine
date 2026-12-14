@@ -1008,8 +1008,14 @@ server.Post("/api/admin/login",
             }
 
             int fetchResult = mysql_stmt_fetch(stmt);
-            mysql_stmt_close(stmt);
 
+cerr << "ADMIN LOGIN DIAGNOSTICS:"
+     << " Fetch result = " << fetchResult
+     << ", Hash length = " << hashLen
+     << ", Hash buffer size = " << sizeof(storedHash)
+     << endl;
+
+mysql_stmt_close(stmt);
             if (fetchResult != 0 || hashLen >= sizeof(storedHash))
             {
                 res.status = 401;
