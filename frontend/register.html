@@ -117,11 +117,12 @@ document.getElementById("registerForm").addEventListener("submit",
         const accountID = document.getElementById("accountID").value.trim();
         const accountName = document.getElementById("accountName").value.trim();
         const username = document.getElementById("username").value.trim();
+        const email: document.getElementById("email").value.trim();
         const password = document.getElementById("password").value;
 
         try {
             const response = await fetch(
-                "http://127.0.0.1:8080/api/customer/register",
+                "https://humble-ranger-9383.de.deplexo.com/api/customer/register",
                 {
                     method: "POST",
                     headers: {
@@ -131,6 +132,7 @@ document.getElementById("registerForm").addEventListener("submit",
                         accountID,
                         accountName,
                         username,
+                        email,
                         password
                     })
                 }
