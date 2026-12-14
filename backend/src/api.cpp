@@ -572,15 +572,18 @@ server.Post("/api/customer/register",
         string password = data.at("password");
 
         if (accountID.empty() || accountName.empty() ||
-            username.size() < 3 || password.size() < 8)
-        {
-            res.status = 400;
-            res.set_content(
-                R"({"status":"error","message":"Enter valid account details, a username of at least 3 characters, and a password of at least 8 characters."})",
-                "application/json"
-            );
-            return;
-        }
+    username.size() < 3 ||
+    email.empty() ||
+    email.find('@') == string::npos ||
+    password.size() < 8)
+{
+    res.status = 400;
+    res.set_content(
+        R"({"status":"error","message":"Enter valid account details, email, username and password."})",
+        "application/json"
+    );
+    return;
+}
 
         lock_guard<mutex> lock(recordsMutex);
 
@@ -639,32 +642,36 @@ server.Post("/api/customer/register",
         insertStmt = mysql_stmt_init(conn);
 
         const char* insertQuery =
-            "INSERT INTO customers "
-            "(account_id, username, password_hash) "
-            "VALUES (?, ?, ?)";
+    "INSERT INTO customers "
+    "(account_id, username, email, password_hash) "
+    "VALUES (?, ?, ?, ?)";
 
         if (!insertStmt ||
             mysql_stmt_prepare(insertStmt, insertQuery,
                                strlen(insertQuery)) != 0)
             throw runtime_error("Customer registration preparation failed.");
 
-        MYSQL_BIND params[3]{};
+        MYSQL_BIND params[4]{};
 
-        unsigned long usernameLen = username.length();
-        unsigned long hashLen = passwordHash.length();
+unsigned long usernameLen = username.length();
+unsigned long emailLen = email.length();
+unsigned long hashLen = passwordHash.length();
 
-        params[0].buffer_type = MYSQL_TYPE_STRING;
-        params[0].buffer = accountID.data();
-        params[0].length = &accountLen;
+params[0].buffer_type = MYSQL_TYPE_STRING;
+params[0].buffer = accountID.data();
+params[0].length = &accountLen;
 
-        params[1].buffer_type = MYSQL_TYPE_STRING;
-        params[1].buffer = username.data();
-        params[1].length = &usernameLen;
+params[1].buffer_type = MYSQL_TYPE_STRING;
+params[1].buffer = username.data();
+params[1].length = &usernameLen;
 
-        params[2].buffer_type = MYSQL_TYPE_STRING;
-        params[2].buffer = passwordHash.data();
-        params[2].length = &hashLen;
+params[2].buffer_type = MYSQL_TYPE_STRING;
+params[2].buffer = email.data();
+params[2].length = &emailLen;
 
+params[3].buffer_type = MYSQL_TYPE_STRING;
+params[3].buffer = passwordHash.data();
+params[3].length = &hashLen;
         if (mysql_stmt_bind_param(insertStmt, params) != 0 ||
             mysql_stmt_execute(insertStmt) != 0)
             throw runtime_error("Username or account may already be registered.");
